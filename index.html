@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>社区帮扶小程序 · 二手街 · V1.0 可点击原型（路径 C：不抽佣 / 免费）</title>
+<link rel="stylesheet" href="prototype.css" />
+</head>
+<body>
+
+<!-- ============ 顶部工具条 ============ -->
+<div class="toolbar">
+  <h1>社区帮扶小程序 · 二手街 <span class="sub">V1.0 可点击原型 · 路径 C</span></h1>
+  <div class="spacer"></div>
+  <span class="lbl">身份</span>
+  <div class="seg" id="me-seg" title="模拟两个账号，好把双端流程在一台浏览器里走完">
+    <button data-me="u1" class="on">👤 小明·发布</button>
+    <button data-me="u3">👤 小王·接单</button>
+  </div>
+  <span class="lbl">视图</span>
+  <div class="seg" id="view-seg">
+    <button data-v="phone" class="on">📱 原型</button>
+    <button data-v="flow">🗺️ 逻辑图</button>
+    <button data-v="admin">🖥 后台 P11</button>
+  </div>
+  <a href="costs.html">💰 成本对比</a>
+  <span class="lbl" title="规格文档在仓库 docs/ 目录下，不随原型对外发布">📄 规格文档（仓库内）</span>
+</div>
+
+<!-- ============ 手机原型视图 ============ -->
+<div class="layout" id="view-phone">
+  <div class="stage">
+
+    <!-- 手机 -->
+    <div class="phone">
+      <div class="screen">
+        <div class="notch"></div>
+        <div class="statusbar">
+          <span>9:41</span>
+          <span class="icons">●●● ⌁ ▮</span>
+        </div>
+
+        <div class="navbar plain">
+          <button class="back" id="navbar-back" data-act="back">‹</button>
+          <div class="title" id="navbar-title">首页</div>
+          <div class="right"></div>
+        </div>
+
+        <div class="body" id="screen-body"></div>
+        <div class="footbar" id="screen-foot" style="display:none"></div>
+        <div class="tabbar" id="screen-tabbar"></div>
+
+        <div id="screen-toast"></div>
+        <div id="screen-sheet"></div>
+      </div>
+    </div>
+
+    <!-- 右侧说明 -->
+    <aside class="notes" id="notes"></aside>
+
+  </div>
+</div>
+
+<!-- ============ 页面逻辑图视图 ============ -->
+<div class="flowview" id="view-flow">
+  <h2>页面逻辑图 · V1.0（路径 C）</h2>
+  <p class="lead"><b>V1.0</b>：11 页 · 9 功能 · 6 表 · 23 接口 · 23 验收　+　<b>二手街（V1.1 候选）</b>：5 页 · 2 表 · 13 接口 —— 对应 <code>docs/05</code> 与 <code>docs/16</code></p>
+
+  <div class="flowbox">
+  <svg viewBox="0 0 1080 1015" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+        <path d="M0,0 L7,3 L0,6 z" fill="#9aa3ae" />
+      </marker>
+      <marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+        <path d="M0,0 L7,3 L0,6 z" fill="#07c160" />
+      </marker>
+    </defs>
+
+    <!-- 标题分组 -->
+    <text class="g-title" x="20" y="24">用户侧主流程（4 个 Tab）</text>
+    <text class="g-title" x="620" y="24">接单侧流程</text>
+    <text class="g-title" x="20" y="344">订单状态机（任务与订单同步）</text>
+    <text class="g-title" x="620" y="344">后台 / 管理侧</text>
+
+    <!-- ===== 用户侧 ===== -->
+    <g class="node filled"><rect x="20" y="40" width="120" height="46" rx="7"/>
+      <text class="fn" x="80" y="60" text-anchor="middle">P1 首页</text>
+      <text class="fp" x="80" y="74" text-anchor="middle">定位 · 需求列表</text></g>
+
+    <g class="node filled"><rect x="20" y="120" width="120" height="46" rx="7"/>
+      <text class="fn" x="80" y="140" text-anchor="middle">P2 发布需求</text>
+      <text class="fp" x="80" y="154" text-anchor="middle">自填金额 ≥1 元</text></g>
+
+    <g class="node"><rect x="20" y="200" width="120" height="46" rx="7"/>
+      <text class="fn" x="80" y="220" text-anchor="middle">P3 任务大厅</text>
+      <text class="fp" x="80" y="234" text-anchor="middle">按小区聚合</text></g>
+
+    <g class="node"><rect x="20" y="280" width="120" height="46" rx="7"/>
+      <text class="fn" x="80" y="300" text-anchor="middle">P5 我的订单</text>
+      <text class="fp" x="80" y="314" text-anchor="middle">发布的 / 接的</text></g>
+
+    <g class="node"><rect x="185" y="200" width="120" height="46" rx="7"/>
+      <text class="fn" x="245" y="220" text-anchor="middle">P4 任务详情</text>
+      <text class="fp" x="245" y="234" text-anchor="middle">我要接单</text></g>
+
+    <g class="node"><rect x="350" y="200" width="120" height="46" rx="7"/>
+      <text class="fn" x="410" y="220" text-anchor="middle">P6 订单详情</text>
+      <text class="fp" x="410" y="234" text-anchor="middle">时间线 · 确认 · 留痕</text></g>
+
+    <g class="node alt"><rect x="350" y="120" width="120" height="46" rx="7"/>
+      <text class="fn" x="410" y="140" text-anchor="middle">P11 投诉后台</text>
+      <text class="fp" x="410" y="154" text-anchor="middle">H5 静态页</text></g>
+
+    <g class="node"><rect x="185" y="120" width="120" height="46" rx="7"/>
+      <text class="fn" x="245" y="140" text-anchor="middle">P8 我的</text>
+      <text class="fp" x="245" y="154" text-anchor="middle">认证状态</text></g>
+
+    <!-- 用户侧连线 -->
+    <path class="edge" d="M80,86 L80,120" marker-end="url(#ar2)"/>
+    <text class="elabel" x="86" y="108">发布</text>
+    <path class="edge" d="M80,166 L80,200" marker-end="url(#ar)"/>
+    <text class="elabel" x="86" y="188">浏览</text>
+    <path class="edge" d="M140,223 L185,223" marker-end="url(#ar)"/>
+    <text class="elabel" x="146" y="216">点单</text>
+    <path class="edge" d="M305,223 L350,223" marker-end="url(#ar)"/>
+    <text class="elabel" x="310" y="216">接单</text>
+    <path class="edge" d="M140,303 L185,303" marker-end="url(#ar)"/>
+    <text class="elabel" x="146" y="296">我的</text>
+    <path class="edge" d="M245,200 L245,170" marker-end="url(#ar)"/>
+    <text class="elabel" x="251" y="187">去认证</text>
+    <path class="edge" d="M410,200 L410,170" marker-end="url(#ar)"/>
+    <text class="elabel" x="416" y="187">投诉</text>
+
+    <!-- ===== 接单侧 ===== -->
+    <g class="node"><rect x="620" y="40" width="130" height="46" rx="7"/>
+      <text class="fn" x="685" y="60" text-anchor="middle">P3 任务大厅</text>
+      <text class="fp" x="685" y="74" text-anchor="middle">可接列表</text></g>
+
+    <g class="node"><rect x="620" y="120" width="130" height="46" rx="7"/>
+      <text class="fn" x="685" y="140" text-anchor="middle">P9 接单认证</text>
+      <text class="fp" x="685" y="154" text-anchor="middle">免费 · 无审核</text></g>
+
+    <g class="node"><rect x="620" y="200" width="130" height="46" rx="7"/>
+      <text class="fn" x="685" y="220" text-anchor="middle">P7 接单工作台</text>
+      <text class="fp" x="685" y="234" text-anchor="middle">统计 · 时薪</text></g>
+
+    <g class="node"><rect x="790" y="200" width="130" height="46" rx="7"/>
+      <text class="fn" x="855" y="220" text-anchor="middle">P10 我的收入</text>
+      <text class="fp" x="855" y="234" text-anchor="middle">到手明细</text></g>
+
+    <path class="edge" d="M685,86 L685,120" marker-end="url(#ar2)"/>
+    <text class="elabel" x="691" y="108">未认证</text>
+    <path class="edge" d="M750,143 L790,143 L790,180 L855,180 L855,200" marker-end="url(#ar2)"/>
+    <text class="elabel" x="756" y="136">认证后</text>
+    <path class="edge" d="M750,223 L790,223" marker-end="url(#ar)"/>
+    <text class="elabel" x="756" y="216">收入</text>
+    <path class="edge" d="M620,223 L470,223" marker-end="url(#ar)"/>
+    <text class="elabel" x="500" y="216">接单后进订单</text>
+
+    <!-- ===== 状态机 ===== -->
+    <g class="node filled"><rect x="20" y="350" width="98" height="40" rx="7"/>
+      <text class="fn" x="69" y="375" text-anchor="middle">待接单</text></g>
+    <g class="node filled"><rect x="152" y="350" width="98" height="40" rx="7"/>
+      <text class="fn" x="201" y="375" text-anchor="middle">已接单</text></g>
+    <g class="node filled"><rect x="284" y="350" width="98" height="40" rx="7"/>
+      <text class="fn" x="333" y="375" text-anchor="middle">服务中</text></g>
+    <g class="node filled"><rect x="416" y="350" width="98" height="40" rx="7"/>
+      <text class="fn" x="465" y="375" text-anchor="middle">待验收</text></g>
+    <g class="node filled"><rect x="548" y="350" width="98" height="40" rx="7"/>
+      <text class="fn" x="597" y="375" text-anchor="middle">已完成</text></g>
+    <g class="node filled"><rect x="416" y="430" width="98" height="40" rx="7"/>
+      <text class="fn" x="465" y="455" text-anchor="middle">已评价</text></g>
+    <g class="node alt"><rect x="284" y="430" width="98" height="40" rx="7"/>
+      <text class="fn" x="333" y="455" text-anchor="middle">投诉中</text></g>
+    <g class="node"><rect x="152" y="430" width="98" height="40" rx="7"/>
+      <text class="fn" x="201" y="455" text-anchor="middle">已取消</text></g>
+
+    <path class="edge" d="M118,370 L152,370" marker-end="url(#ar)"/>
+    <path class="edge" d="M250,370 L284,370" marker-end="url(#ar)"/>
+    <path class="edge" d="M382,370 L416,370" marker-end="url(#ar)"/>
+    <path class="edge" d="M514,370 L548,370" marker-end="url(#ar)"/>
+    <path class="edge" d="M597,390 L597,415 L465,415 L465,430" marker-end="url(#ar)"/>
+    <path class="edge" d="M416,378 L400,378 L400,450 L382,450" marker-end="url(#ar)"/>
+    <path class="edge" d="M284,378 L268,378 L268,450 L250,450" marker-end="url(#ar)"/>
+    <path class="edge" d="M118,378 L110,378 L110,450 L152,450" marker-end="url(#ar)"/>
+
+    <text class="fp" x="122" y="362">接单</text>
+    <text class="fp" x="254" y="362">开始</text>
+    <text class="fp" x="382" y="362">完成</text>
+    <text class="fp" x="518" y="362">验收</text>
+    <text class="fp" x="560" y="425">评价</text>
+    <text class="fp" x="404" y="412">申诉</text>
+    <text class="fp" x="272" y="412">裁定</text>
+    <text class="fp" x="96" y="412">取消</text>
+
+    <!-- 线下付款确认（并行状态机） -->
+    <g class="node alt"><rect x="20" y="510" width="120" height="40" rx="7"/>
+      <text class="fn" x="80" y="535" text-anchor="middle">待付款</text></g>
+    <g class="node alt"><rect x="184" y="510" width="120" height="40" rx="7"/>
+      <text class="fn" x="244" y="535" text-anchor="middle">我已付款</text></g>
+    <g class="node alt"><rect x="348" y="510" width="120" height="40" rx="7"/>
+      <text class="fn" x="408" y="535" text-anchor="middle">已收到款</text></g>
+    <text class="fp" x="20" y="568">并行于订单状态：发布人点「我已付款」</text>
+    <text class="fp" x="20" y="580">→ 接单者点「已收到款」，双方都点才算完成</text>
+    <path class="edge" d="M140,530 L184,530" marker-end="url(#ar)"/>
+    <path class="edge" d="M304,530 L348,530" marker-end="url(#ar)"/>
+
+    <!-- ===== 后台侧 ===== -->
+    <g class="node admin"><rect x="620" y="350" width="130" height="46" rx="7"/>
+      <text class="fn" x="685" y="370" text-anchor="middle">P11 投诉后台</text>
+      <text class="fp" x="685" y="384" text-anchor="middle">H5 · nginx 托管</text></g>
+
+    <g class="node admin"><rect x="790" y="350" width="130" height="46" rx="7"/>
+      <text class="fn" x="855" y="370" text-anchor="middle">证据快照</text>
+      <text class="fp" x="855" y="384" text-anchor="middle">订单·时间线·照片</text></g>
+
+    <g class="node admin"><rect x="790" y="440" width="130" height="46" rx="7"/>
+      <text class="fn" x="855" y="460" text-anchor="middle">运营裁定</text>
+      <text class="fp" x="855" y="474" text-anchor="middle">支持用户/接单者</text></g>
+
+    <g class="node admin"><rect x="620" y="440" width="130" height="46" rx="7"/>
+      <text class="fn" x="685" y="460" text-anchor="middle">涉税导出</text>
+      <text class="fp" x="685" y="474" text-anchor="middle">双方确认金额</text></g>
+
+    <path class="edge" d="M750,373 L790,373" marker-end="url(#ar)"/>
+    <path class="edge" d="M855,396 L855,440" marker-end="url(#ar)"/>
+    <path class="edge" d="M790,463 L750,463" marker-end="url(#ar)"/>
+    <text class="fp" x="756" y="456">结果</text>
+    <path class="edge" d="M685,396 L685,440" marker-end="url(#ar)"/>
+    <text class="fp" x="560" y="530">V1.0 无支付流水 → 收入数据来源是「双方确认的金额」，这是软肋</text>
+
+    <!-- ===== 二手街（第 5 个 Tab） ===== -->
+    <text class="g-title" x="20" y="600">二手街（第 5 个 Tab）</text>
+    <text class="fp" x="175" y="600">5 个页面 · 3 个状态机 · 共用线下付款确认</text>
+
+    <!-- 二手街页面 -->
+    <g class="node filled"><rect x="170" y="610" width="120" height="46" rx="7"/>
+      <text class="fn" x="230" y="630" text-anchor="middle">P13 发布二手</text>
+      <text class="fp" x="230" y="644" text-anchor="middle">品类 · 成色 · 定价</text></g>
+
+    <g class="node filled"><rect x="20" y="706" width="120" height="46" rx="7"/>
+      <text class="fn" x="80" y="726" text-anchor="middle">P12 二手街</text>
+      <text class="fp" x="80" y="740" text-anchor="middle">列表 · 分类 chips</text></g>
+
+    <g class="node"><rect x="200" y="706" width="120" height="46" rx="7"/>
+      <text class="fn" x="260" y="726" text-anchor="middle">P14 二手详情</text>
+      <text class="fp" x="260" y="740" text-anchor="middle">我想要 · 不担保声明</text></g>
+
+    <g class="node"><rect x="470" y="706" width="130" height="46" rx="7"/>
+      <text class="fn" x="535" y="726" text-anchor="middle">P16 二手订单详情</text>
+      <text class="fp" x="535" y="740" text-anchor="middle">成色照片 · 时间线</text></g>
+
+    <g class="node"><rect x="650" y="706" width="130" height="46" rx="7"/>
+      <text class="fn" x="715" y="726" text-anchor="middle">P15 我的二手</text>
+      <text class="fp" x="715" y="740" text-anchor="middle">我卖出的 / 我买到的</text></g>
+
+    <path class="edge" d="M80,706 L80,684 L230,684 L230,656" marker-end="url(#ar2)"/>
+    <text class="elabel" x="88" y="678">发布闲置</text>
+    <path class="edge" d="M140,729 L200,729" marker-end="url(#ar)"/>
+    <text class="elabel" x="146" y="722">浏览</text>
+    <path class="edge" d="M320,729 L470,729" marker-end="url(#ar)"/>
+    <text class="elabel" x="330" y="722">我想要</text>
+    <path class="edge" d="M650,729 L600,729" marker-end="url(#ar)"/>
+    <text class="elabel" x="604" y="722">进入订单</text>
+
+    <!-- 二手商品状态机 -->
+    <text class="g-title" x="20" y="786">二手商品状态机</text>
+    <g class="node filled"><rect x="20" y="796" width="88" height="40" rx="7"/>
+      <text class="fn" x="64" y="821" text-anchor="middle">在售</text></g>
+    <g class="node filled"><rect x="140" y="796" width="88" height="40" rx="7"/>
+      <text class="fn" x="184" y="821" text-anchor="middle">已预订</text></g>
+    <g class="node filled"><rect x="260" y="796" width="88" height="40" rx="7"/>
+      <text class="fn" x="304" y="821" text-anchor="middle">已售出</text></g>
+    <g class="node"><rect x="20" y="866" width="88" height="40" rx="7"/>
+      <text class="fn" x="64" y="891" text-anchor="middle">已下架</text></g>
+
+    <path class="edge" d="M108,816 L140,816" marker-end="url(#ar)"/>
+    <text class="fp" x="110" y="810">下单</text>
+    <path class="edge" d="M228,816 L260,816" marker-end="url(#ar)"/>
+    <text class="fp" x="230" y="810">确认</text>
+    <path class="edge" d="M64,836 L64,866" marker-end="url(#ar)"/>
+    <text class="fp" x="70" y="855">下架</text>
+
+    <!-- 二手订单状态机 -->
+    <text class="g-title" x="440" y="786">二手订单状态机</text>
+    <g class="node filled"><rect x="440" y="796" width="88" height="40" rx="7"/>
+      <text class="fn" x="484" y="821" text-anchor="middle">已预订</text></g>
+    <g class="node filled"><rect x="560" y="796" width="88" height="40" rx="7"/>
+      <text class="fn" x="604" y="821" text-anchor="middle">已确认</text></g>
+    <g class="node filled"><rect x="680" y="796" width="88" height="40" rx="7"/>
+      <text class="fn" x="724" y="821" text-anchor="middle">已交付</text></g>
+    <g class="node filled"><rect x="800" y="796" width="88" height="40" rx="7"/>
+      <text class="fn" x="844" y="821" text-anchor="middle">已完成</text></g>
+    <g class="node filled"><rect x="920" y="796" width="88" height="40" rx="7"/>
+      <text class="fn" x="964" y="821" text-anchor="middle">已评价</text></g>
+    <g class="node"><rect x="440" y="866" width="88" height="40" rx="7"/>
+      <text class="fn" x="484" y="891" text-anchor="middle">已取消</text></g>
+    <g class="node alt"><rect x="560" y="866" width="88" height="40" rx="7"/>
+      <text class="fn" x="604" y="891" text-anchor="middle">投诉中</text></g>
+
+    <path class="edge" d="M528,816 L560,816" marker-end="url(#ar)"/>
+    <text class="fp" x="530" y="810">确认</text>
+    <path class="edge" d="M648,816 L680,816" marker-end="url(#ar)"/>
+    <text class="fp" x="650" y="810">交割</text>
+    <path class="edge" d="M768,816 L800,816" marker-end="url(#ar)"/>
+    <text class="fp" x="770" y="810">收货</text>
+    <path class="edge" d="M888,816 L920,816" marker-end="url(#ar)"/>
+    <text class="fp" x="890" y="810">评价</text>
+    <path class="edge" d="M484,836 L484,866" marker-end="url(#ar)"/>
+    <text class="fp" x="490" y="855">取消</text>
+    <path class="edge" d="M724,836 L724,852 L604,852 L604,866" marker-end="url(#ar)"/>
+    <text class="fp" x="640" y="847">投诉</text>
+    <path class="edge" d="M648,886 L844,886 L844,836" marker-end="url(#ar)"/>
+    <text class="fp" x="740" y="880">裁定</text>
+
+    <!-- 二手的线下付款确认：与帮扶完全同一套机制（绿色虚线直接连到上方帮扶那台） -->
+    <text class="g-title" x="20" y="920">二手线下付款确认（与帮扶同一套机制）</text>
+    <g class="node alt"><rect x="20" y="940" width="120" height="40" rx="7"/>
+      <text class="fn" x="80" y="965" text-anchor="middle">待付款</text></g>
+    <g class="node alt"><rect x="184" y="940" width="120" height="40" rx="7"/>
+      <text class="fn" x="244" y="965" text-anchor="middle">我已付款</text></g>
+    <g class="node alt"><rect x="348" y="940" width="120" height="40" rx="7"/>
+      <text class="fn" x="408" y="965" text-anchor="middle">已收到款</text></g>
+    <path class="edge" d="M140,960 L184,960" marker-end="url(#ar)"/>
+    <path class="edge" d="M304,960 L348,960" marker-end="url(#ar)"/>
+    <path d="M408,550 L408,940" style="fill:none;stroke:#07c160;stroke-width:1.6;stroke-dasharray:5 4" marker-end="url(#ar2)"/>
+    <text class="fp" x="416" y="684" style="fill:#07c160">同一套线下付款确认机制</text>
+    <text class="fp" x="20" y="1000">二手同样不经手资金：线下当面结清 → 买家点「我已付款」→ 卖家点「已收到款」，平台零资金落点</text>
+  </svg>
+  </div>
+
+  <div class="flow-notes">
+    <div class="fn-card">
+      <h3>① 用户主线（发布方）</h3>
+      <ul>
+        <li><code>P1 首页</code> → 悬浮「＋ 发布需求」 → <code>P2 发布需求</code></li>
+        <li>填描述 + 自填金额（≥ 1 元），金额框下方实时显示<b>区间锚点</b></li>
+        <li>提交后回到 <code>P1</code>，出现在「附近邻居的需求」列表</li>
+        <li>若长时间无人接 → <code>P1</code> 出现<b>软性建议涨价</b>提示条</li>
+        <li>有人接单 → <code>P6 订单详情</code> 走线下转账与验收</li>
+      </ul>
+    </div>
+    <div class="fn-card">
+      <h3>② 接单主线（接单方）</h3>
+      <ul>
+        <li><code>P3 任务大厅</code> → 点卡片 → <code>P4 任务详情</code> → 「我要接单」</li>
+        <li>未认证 → 自动跳 <code>P9 接单认证</code>（<b>免费</b>，填 3 项）</li>
+        <li>认证完成 → <b>自动回到 P4 并完成接单</b>（不打断）</li>
+        <li>接单后 → <code>P7 接单工作台</code> 看本月单量与到手金额</li>
+        <li>结算记录在 <code>P10 我的收入</code>（离线结算，非分账流水）</li>
+      </ul>
+    </div>
+    <div class="fn-card">
+      <h3>③ 订单主线（双方）</h3>
+      <ul>
+        <li><code>P5 我的订单</code>（我发布的 / 我接的）→ <code>P6 订单详情</code></li>
+        <li>线下转账 → 发布人「我已付款」→ 接单者「已收到款」</li>
+        <li>接单者「开始服务」→「提交完成」（<b>至少 1 张留痕照片</b>）</li>
+        <li>发布人「验收通过」→ 完成 → 双方各评一次</li>
+        <li>有争议 → 「我要投诉」→ 证据快照 → <code>P11</code> 裁定</li>
+      </ul>
+    </div>
+    <div class="fn-card">
+      <h3>④ 路径 C 的三个「不」</h3>
+      <ul>
+        <li><b>不抽佣</b>：发布人填多少，接单者拿多少，平台零抽成</li>
+        <li><b>不收费</b>：认证免费，无人工审核，无任何付费门槛</li>
+        <li><b>不经手资金</b>：无支付单、无分账、无退款接口 → 结构性零二清</li>
+        <li>代价：无交易流水 → 保险理赔与物业谈判缺硬数据（<code>04</code> §5.4.3）</li>
+      </ul>
+    </div>
+    <div class="fn-card">
+      <h3>⑤ 三条不能碰的红线</h3>
+      <ul>
+        <li>平台<b>不得给出具体成交价</b>（只给区间）</li>
+        <li>平台<b>不得自动改价</b>（改不改由发布人自己点）</li>
+        <li>平台<b>不得按价格筛人</b>（不因价格高低做接单者分层）</li>
+        <li>这三条一旦破了，M5「平台不管理接单者」就破了 → 劳动关系认定风险</li>
+      </ul>
+    </div>
+    <div class="fn-card">
+      <h3>⑥ 与规格文档的对应</h3>
+      <ul>
+        <li>V1.0：功能 F1–F9 ↔ 页面 P1–P11 ↔ 6 张表 ↔ 23 个接口 ↔ 23 条验收</li>
+        <li>二手街（V1.1 候选）：F10 ↔ P12–P16 ↔ 2 张表 ↔ 13 个接口 ↔ A24–A28（<code>docs/16</code>）</li>
+        <li>表：<code>app_user</code> / <code>resident</code> / <code>task</code> / <code>service_order</code> / <code>complaint</code> / <code>review</code> + 二手新增 <code>secondhand_item</code> / <code>secondhand_order</code></li>
+        <li>已删表：<code>payment</code>（支付单）、<code>profit_sharing</code>（分账）</li>
+        <li>原型只演示<b>页面与点击路径</b>，数据为静态 MOCK，不代表接口实现</li>
+      </ul>
+    </div>
+    <div class="fn-card">
+      <h3>⑦ 二手街的口径</h3>
+      <ul>
+        <li><b>资金</b>：线下当面结清，平台零资金落点 —— 无支付单、无余额、无担保，保住路径 C 的<b>结构性零二清</b></li>
+        <li><b>不担保、不抽佣、不给价格参考</b>：这是二手与帮扶最大的差别 —— 帮扶给<b>区间锚点</b>，二手<b>一个价格提示都不给</b>，定价完全由卖家决定</li>
+        <li><b>二手有固定品类</b>（家电/家具/数码/图书/母婴/其他，仅用于浏览检索）；<b>帮扶故意没有品类</b> —— 有了品类就会诱导定价与派单，破坏「平台不管理接单者」</li>
+        <li><b>投诉窗口 7 天</b>（消保法第 25 条），不是帮扶的 48 小时 —— 二手纠纷常常要等几天才暴露</li>
+        <li><b>成色照片 = 二手的「留痕照片」</b>，是纠纷<b>唯一证据</b>，交割时至少 1 张</li>
+        <li><b>禁售品清单</b>：发布页强制提示（药品/烟草/出版物/活体/三无产品等），二手不得交易</li>
+        <li><b>线下付款确认与帮扶完全同一套机制</b>（待付款 → 我已付款 → 已收到款），二手同样不经手这笔钱</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ============ P11 投诉处理后台（H5 静态页） ============ -->
+<div class="adminview" id="view-admin">
+  <div class="admin-card" style="margin-bottom:16px">
+    <h3>投诉处理后台 · P11</h3>
+    <div class="muted">
+      运营者用的 H5 静态页，挂在 nginx 静态目录（<code>deploy/nginx/html/complaint.html</code>），
+      <b>不增加任何容器、不增加任何服务器成本</b>。
+      平台<b>只裁定与归档，不垫资、不代付</b> —— 赔付由双方线下协商。
+      <br>🔴 <b>与手机端同一个 JS 状态</b>：在手机原型里提交投诉，切到这里会<b>立刻出现在待处理队列</b>。
+    </div>
+  </div>
+
+  <div class="admin-grid">
+    <div class="admin-card">
+      <h3>待处理（<span id="cp-count">0</span>）</h3>
+      <div id="cp-list"></div>
+    </div>
+
+    <div class="admin-card">
+      <h3 id="cp-title">证据快照</h3>
+      <div class="muted" style="margin-bottom:14px">
+        系统在用户点「我要投诉」的瞬间自动打包，不用运营翻聊天记录。
+      </div>
+      <div id="cp-detail"></div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  // 返回键
+  document.getElementById('navbar-back').addEventListener('click', function () {
+    const map = { P2: 'P1', P4: 'P3', P6: 'P5', P7: 'P3', P9: 'P8', P10: 'P8', P13: 'P12', P14: 'P12', P15: 'P12', P16: 'P15' };
+    const back = map[state.page] || 'P1';
+    state.page = back;
+    render();
+  });
+</script>
+</body>
+</html>
