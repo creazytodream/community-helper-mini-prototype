@@ -186,7 +186,7 @@ const MOCK = {
       snapshot: '小米台灯 1S（几乎全新）/ 几乎全新 / ¥45.00 / 发布于 12-03',
       timeline: [
         { t: '12-03 20:10', m: '发布闲置', done: true },
-        { t: '12-04 09:05', m: '小明 点「我想要」下单', done: true },
+        { t: '12-04 09:05', m: '小明 下单购买', done: true },
         { t: '12-04 09:12', m: '小王 确认成交', done: true },
       ],
       handover: [], reviewed: false, complained: false,
@@ -198,7 +198,7 @@ const MOCK = {
       snapshot: '儿童安全座椅（0-4 岁）/ 轻微使用 / ¥120.00 / 发布于 12-04',
       timeline: [
         { t: '12-04 08:40', m: '发布闲置', done: true },
-        { t: '12-04 10:02', m: '小明 点「我想要」下单', done: true },
+        { t: '12-04 10:02', m: '小明 下单购买', done: true },
       ],
       handover: [], reviewed: false, complained: false,
     },
@@ -209,7 +209,7 @@ const MOCK = {
       snapshot: '闲置电风扇（送完即止）/ 轻微使用 / 免费 / 发布于 12-03',
       timeline: [
         { t: '12-03 15:20', m: '发布闲置', done: true },
-        { t: '12-03 16:10', m: '小明 点「我想要」下单', done: true },
+        { t: '12-03 16:10', m: '小明 下单购买', done: true },
         { t: '12-03 16:30', m: '李** 确认成交', done: true },
         { t: '12-03 17:10', m: '李** 上传成色照片', done: true },
         { t: '12-03 17:40', m: '小明 确认收货', done: true },
@@ -384,8 +384,14 @@ const SH_ORDER_STATUS = {
   RESERVED: '已预订', CONFIRMED: '已确认', DELIVERED: '已交付',
   COMPLETED: '已完成', DISPUTED: '投诉中', CANCELLED: '已取消',
 };
-/** 二手投诉原因：与帮扶的 5 值并存，互不混用 */
-const SH_COMPLAINT_REASONS = ['货不对板', '隐瞒瑕疵', '未收到货', '卖家未发货', '其他'];
+/**
+ * 二手投诉原因：与帮扶的 5 值并存，互不混用。
+ * 🔴 买卖双方原因分开 —— 原设计 5 个全是买家视角（「货不对板 / 未收到货 / 卖家未发货」），
+ *    但买家也会放鸽子、不付款、约好不取。卖家同样需要投诉入口，
+ *    否则「买家不付款」这类纠纷没有归类，只能挤进「其他」。
+ */
+const SH_COMPLAINT_REASONS_BUYER = ['货不对板', '隐瞒瑕疵', '未收到货', '卖家未发货', '其他'];
+const SH_COMPLAINT_REASONS_SELLER = ['买家不付款', '买家放鸽子', '买家恶意压价', '其他'];
 /** 二手裁定结果：支持买家 / 支持卖家 / 协商 */
 const SH_VERDICT_NAMES = { SUPPORT_BUYER: '支持买家', SUPPORT_SELLER: '支持卖家', NEGOTIATE: '协商' };
 
@@ -425,13 +431,22 @@ function myBuyingOrders(uid = state.me) {
   return MOCK.itemOrders.filter(o => o.buyer === uid);
 }
 /** 二手街列表：按品类 + 成色筛选（品类只用于浏览检索，不参与定价） */
+/**
+ * 二手街列表：只按「最新」排，🔴 不提供价格排序。
+ * 为什么不做价格排序：`docs/16` P0-4 / `docs/08` §七 —— 按价格排序会实际影响曝光，
+ * 等于平台对流量做了裁量，与「平台不管理定价」的红线冲突。
+ * 说明卡里原来写的「最新 / 价格」是文案与实现不符，已一并修正。
+ */
 function marketItems() {
-  return MOCK.items.filter(i =>
-    i.status !== 'OFF_SHELF' &&
-    i.resident === state.resident &&
-    (state.marketCategory === 'ALL' || i.category === state.marketCategory) &&
-    (state.marketCondition === 'ALL' || i.condition === state.marketCondition)
-  );
+  return MOCK.items
+    .filter(i =>
+      i.status !== 'OFF_SHELF' &&
+      i.resident === state.resident &&
+      (state.marketCategory === 'ALL' || i.category === state.marketCategory) &&
+      (state.marketCondition === 'ALL' || i.condition === state.marketCondition)
+    )
+    // 固定顺序：按发布时间倒序。MOCK 里没有时间戳，用数组原序（新发布的 unshift 在最前）
+    .slice();
 }
 
 /**
@@ -448,9 +463,17 @@ function shTradePlace(item) {
 /**
  * 二手投诉窗口：7 天（不是帮扶的 48 小时）。
  * 依据《消保法》第 25 条 —— 网络交易七日无理由退货，异议期按七日算更稳妥。
+ *
+ * 🔴 但「已完成」不是唯一该允许投诉的状态：
+ *  - `CONFIRMED` 卖家迟迟不发货 → 这正是「卖家未发货」，等到完成才能投诉等于强制买家干等
+ *  - `DELIVERED` 收货后发现问题 → 更要马上能投诉
+ *  - `RESERVED` 买家下了单又不付款、卖家被锁住 → 卖家需要出口
+ * 因此开放状态取 `RESERVED / CONFIRMED / DELIVERED / COMPLETED`；
+ * 7 天窗口仍然只对「已完成」后的追诉生效（`settleAt + 7 天`），未完成时的投诉不受窗口限制。
  */
 function shComplaintOpen(order) {
-  return order.status === 'COMPLETED' && !order.complained;
+  if (order.complained) return false;
+  return ['RESERVED', 'CONFIRMED', 'DELIVERED', 'COMPLETED'].includes(order.status);
 }
 
 /* ---------------- 页面渲染 ---------------- */
@@ -1067,7 +1090,7 @@ const PAGES = {
         <div class="row between"><span class="muted">卖家</span><span>${userLabel(it.seller)}</span></div>
         <div class="row between" style="margin-top:8px"><span class="muted">交易地点</span><span>${esc(shTradePlace(it))}</span></div>
         <div class="row between" style="margin-top:8px"><span class="muted">发布时间</span><span>${esc(it.createdAt)}</span></div>
-        <div class="row between" style="margin-top:8px"><span class="muted">多少人想要</span><span>${it.wanted} 人</span></div>
+        <div class="row between" style="margin-top:8px"><span class="muted">多少人关注</span><span>${it.wanted} 人</span></div>
         ${!involved ? `<div class="muted" style="margin-top:8px">🔒 门牌只对成交双方可见，其他人只看到「小区内」。</div>` : ''}
       </div>
 
@@ -1095,7 +1118,10 @@ const PAGES = {
         return `<div class="muted" style="flex:1;text-align:center">${SH_ITEM_STATUS[it.status] || it.status}</div>`;
       }
       if (it.status !== 'ON_SALE') return `<div class="spacer"></div><button class="btn gray" style="flex:1" disabled>${SH_ITEM_STATUS[it.status] === 'RESERVED' ? '手慢了，这件已经被预订了' : '已下架'}</button>`;
-      return `<div class="spacer"></div>${btn('sh-reserve', '我想要', 'flex1')}`;
+      // 🔴 按钮文案必须是「我要买」而不是「我想要」——「我想要」在二手语境里是「收藏」
+      //    （卡片上的「N 人关注」也是这个意思），但这里点一下会生成订单并把商品锁给买家，
+      //    卖家被迫回应。叫「我想要」= 暗黑模式级别的期望错配，会直接变成投诉。
+      return `<div class="spacer"></div>${btn('sh-reserve', '我要买', 'flex1')}`;
     },
   },
 
@@ -1159,10 +1185,14 @@ const PAGES = {
         ${!isSeller && !isBuyer ? `
           <div class="muted" style="text-align:center">你不是这个订单的双方，只能查看</div>` : `
         <div class="row" style="gap:8px">
-          ${isBuyer && ps === 'UNPAID' ? btn('item-pay-confirm', '我已付款', 'block') : ''}
-          ${isSeller && ps === 'UNPAID' ? `<div class="muted" style="flex:1;text-align:center">等对方付款</div>` : ''}
-          ${isSeller && ps === 'PAID' ? btn('item-pay-received', '已收到款', 'block') : ''}
+          ${isBuyer && ps === 'UNPAID' && !['RESERVED', 'CANCELLED', 'DISPUTED'].includes(o.status)
+            ? btn('item-pay-confirm', '我已付款', 'block')
+            : (isBuyer && ps === 'UNPAID' && o.status === 'RESERVED'
+              ? `<div class="muted" style="flex:1;text-align:center">卖家确认成交后再付款</div>` : '')}
+          ${isSeller && ps === 'UNPAID' && !['CANCELLED', 'DISPUTED'].includes(o.status) ? `<div class="muted" style="flex:1;text-align:center">等对方付款</div>` : ''}
+          ${isSeller && ps === 'PAID' && !['CANCELLED', 'DISPUTED'].includes(o.status) ? btn('item-pay-received', '已收到款', 'block') : ''}
           ${ps === 'RECEIVED' ? `<div class="muted" style="flex:1;text-align:center">✅ 双方已确认收款</div>` : ''}
+          ${['CANCELLED', 'DISPUTED'].includes(o.status) ? `<div class="muted" style="flex:1;text-align:center">交易已${SH_ORDER_STATUS[o.status]}</div>` : ''}
         </div>
         ${isBuyer && ps === 'PAID' ? `<div class="muted" style="margin-top:8px;text-align:center">等对方点「已收到款」</div>` : ''}`}
       </div>
@@ -1214,8 +1244,27 @@ const PAGES = {
       if (isSeller && o.status === 'CONFIRMED') btns.push(btn('sh-open-handover', '交割（传成色照片）', 'flex1'));
       if (isBuyer && o.status === 'DELIVERED') btns.push(btn('sh-receive', '确认收货', 'flex1'));
       if ((isSeller || isBuyer) && o.status === 'COMPLETED' && !o.reviewed) btns.push(btn('sh-open-review', '去评价', 'flex1'));
-      if (isBuyer && shComplaintOpen(o)) btns.push(`<button class="btn ghost" data-act="sh-open-complaint">我要投诉</button>`);
-      return btns.join('') || `<div class="muted" style="flex:1;text-align:center">${o.status === 'COMPLETED' ? '订单已完成' : o.status === 'DISPUTED' ? '投诉处理中' : '等待对方操作'}</div>`;
+      // 投诉：买卖双方都可发起 —— 买家投诉「货不对板 / 未收到货」，卖家投诉「买家放鸽子 / 不付款」。
+      // 原因集里有「卖家未发货」却没有卖家侧的原因，是模型缺口（见 docs/16 §七.1）。
+      if ((isSeller || isBuyer) && shComplaintOpen(o)) btns.push(`<button class="btn ghost" data-act="sh-open-complaint">我要投诉</button>`);
+      // 成交前 + 未付款才给「取消」：否则买家下完单就再也没有出口
+      const curPay = state.itemPayDemo[o.id] || o.payStatus;
+      if ((isSeller || isBuyer) && ['RESERVED', 'CONFIRMED'].includes(o.status) && curPay === 'UNPAID') {
+        // 取消是破坏性动作，用 ghost（描边）弱化，避免和主操作抢视觉权重
+        btns.push(`<button class="btn ghost" data-act="sh-cancel">取消交易</button>`);
+      }
+      if (btns.length) return btns.join('');
+      // 没按钮时要说清楚「在等什么、谁在动」，而不是笼统的「等待对方操作」
+      const isDone = o.status === 'COMPLETED';
+      const isDispute = o.status === 'DISPUTED';
+      let waiting = '等待对方操作';
+      if (!isDone && !isDispute) {
+        if (o.status === 'RESERVED') waiting = isBuyer ? '已下单，等卖家确认成交' : '有个邻居想买，去「我卖出的」确认';
+        else if (o.status === 'CONFIRMED') waiting = isBuyer ? '卖家准备交割中' : '等卖家交割并上传成色照片';
+        else if (o.status === 'DELIVERED') waiting = isSeller ? '货已交付，等买家确认收货' : '等买家确认收货';
+      } else if (isDone) waiting = o.reviewed ? '订单已完成，已评价' : '订单已完成';
+      else waiting = '投诉处理中，平台会尽快裁定';
+      return `<div class="muted" style="flex:1;text-align:center">${waiting}</div>`;
     },
   },
 };
@@ -1270,7 +1319,7 @@ function goodsCard(it) {
       <div class="strong" style="font-size:15px">${esc(it.title)}</div>
       <div class="row between" style="margin-top:6px">
         <span class="price" style="font-size:18px">${shPriceText(it)}</span>
-        <span class="muted">👤${it.wanted} 人想要</span>
+        <span class="muted">👤${it.wanted} 人关注</span>
       </div>
       <div class="t-meta" style="margin-top:8px">
         <span class="tag green">${SH_CONDITION[it.condition] || '成色未填'}</span>
@@ -1393,7 +1442,7 @@ const PAGE_META = {
     '**成色筛选**：全新 / 几乎全新 / 轻微使用 / 明显使用 / 有瑕疵',
     '**门牌脱敏**：非当事人只看到「小区内」，成交双方才看到完整门牌（P0-8）',
     '**🔴 全站不给二手价格参考** —— 没有区间、没有锚点、没有建议价（`04` P0-3）',
-    '**列表排序只有「最新 / 价格」，价格排序不作默认**，平台不自动改价',
+    '**列表只按「最新」排，🔴 不提供价格排序** —— 按价格排会实际影响曝光，等于平台裁量流量（`16` P0-4）',
   ]],
   P13: ['P13 发布二手', '标题 / 图 / 成色 / 品类 / 价格 / 交易方式', [
     '**交易模式三选一**：出售（≥ 1 元）/ 免费送（= 0）/ 换物（= 0 且必填「想换什么」）',
@@ -1406,7 +1455,7 @@ const PAGE_META = {
     '**⚠️ 「平台不担保、不经手资金。买家请当面验货后再付款」**',
     '**成交快照**：下单时把商品信息冻结，纠纷时按这份判',
     '**交易地点脱敏**：非当事人显示「小区内自提」',
-    '**「我想要」下单**：商品非在售时按钮禁用并提示「手慢了，这件已经被预订了」',
+    '**「我要买」下单**：点了就生成订单并把商品锁给买家，所以按钮必须叫「我要买」而非「我想要」（后者在二手语境＝收藏）。商品非在售时按钮禁用并提示「手慢了，这件已经被预订了」',
     '卖家视角显示「下架这个商品」',
   ]],
   P15: ['P15 我的二手', '我卖出的 / 我买到的 两个 Tab', [
@@ -1691,6 +1740,13 @@ function renderSheet() {
 
   /* 二手投诉（P16 买家侧） */
   if (state.sheet === 'shcomplaint') {
+    // 原因集按当前身份决定：买家说「货不对板」，卖家说「买家不付款」，两边混着显示会让运营分类失效
+    const shOrder = MOCK.itemOrders.find(x => x.id === state.pickShOrder);
+    const reasons = shOrder && shOrder.seller === state.me
+      ? SH_COMPLAINT_REASONS_SELLER
+      : SH_COMPLAINT_REASONS_BUYER;
+    // 切换身份后旧原因可能不在新集合里，回落到第一个合法值
+    if (!reasons.includes(state.shComplaint.reason)) state.shComplaint.reason = reasons[0];
     host.innerHTML = `
       <div class="mask" data-act="close-sheet">
         <div class="sheet" data-act="sheet-inner">
@@ -1698,7 +1754,7 @@ function renderSheet() {
           <div class="field" style="padding-left:0;padding-right:0;border-bottom:0">
             <div class="flabel">投诉原因</div>
             <select style="width:100%" data-act="sh-c-reason">
-              ${SH_COMPLAINT_REASONS.map(r =>
+              ${reasons.map(r =>
                 `<option ${r === state.shComplaint.reason ? 'selected' : ''}>${r}</option>`).join('')}
             </select>
           </div>
@@ -2044,7 +2100,7 @@ const ACTIONS = {
         status: 'RESERVED', payStatus: 'UNPAID',
         snapshot: `${it.title} / ${SH_CONDITION[it.condition]} / ${it.mode === 'SELL' ? '¥' + money(it.price) : (it.mode === 'GIFT' ? '免费' : '换物')} / 发布于 ${it.createdAt}`,
         timeline: [
-          { t: '刚刚', m: `${meName()} 点「我想要」下单`, done: true },
+          { t: '刚刚', m: `${meName()} 下单购买`, done: true },
         ],
         handover: [], reviewed: false, complained: false,
       };
@@ -2055,7 +2111,7 @@ const ACTIONS = {
       state.pickShOrder = order.id;
       state.marketRole = 'buying';  // 刚下单的是「买到的」，别把人丢到「我卖出的」Tab
       go('P15');
-      toast('下单成功，等卖家确认成交');
+      toast('已下单，等卖家确认成交。卖家确认前不会扣款');
     });
   },
   'sh-confirm': () => {
@@ -2088,6 +2144,14 @@ const ACTIONS = {
     if (!o) return;
     // G2：只有买家能付款确认
     if (o.buyer !== state.me) { toast('只有买家能操作'); return; }
+    // 🔴 卖家确认成交之前不许付款：订单还在 RESERVED 时卖家可能根本不打算卖，
+    //    此时转钱出去没有任何保障（平台不担保、不退款、不追偿）。
+    //    「已确认 / 已交付 / 已完成」才允许点「我已付款」，与 docs/16 §5.3 的守卫一致。
+    if (!['CONFIRMED', 'DELIVERED', 'COMPLETED'].includes(o.status)) {
+      toast('等卖家确认成交后再付款'); return;
+    }
+    // 已取消 / 投诉中一律不许确认收款 —— 防止给从未发生的转账补「已收款」
+    if (['CANCELLED', 'DISPUTED'].includes(o.status)) { toast('当前状态不能确认付款'); return; }
     busy('item-pay-confirm', () => {
       state.itemPayDemo[o.id] = 'PAID';
       o.timeline.push({ t: '刚刚', m: `${meName()} 点「我已付款」`, done: true });
@@ -2098,7 +2162,7 @@ const ACTIONS = {
     const o = MOCK.itemOrders.find(x => x.id === state.pickShOrder);
     if (!o) return;
     // G2：只有卖家能确认收款
-    if (o.seller !== state.me) { toast('只有卖家能操作'); return; }
+    if (o.seller !== state.me) { toast('等你转完账，由卖家点「已收到款」'); return; }
     busy('item-pay-received', () => {
       state.itemPayDemo[o.id] = 'RECEIVED';
       o.timeline.push({ t: '刚刚', m: `${meName()} 点「已收到款」`, done: true });
@@ -2150,6 +2214,30 @@ const ACTIONS = {
       o.status = 'COMPLETED';
       o.timeline.push({ t: '刚刚', m: `${meName()} 确认收货`, done: true });
       render(); toast('交易完成，可以互相评价了');
+    });
+  },
+  /**
+   * 取消二手订单。
+   * 为什么必须有：买家下单后商品被锁（`RESERVED`），如果卖家一直不确认，
+   * 买家在这一单上没有任何出口 —— 既不能付款也不能改买别家。
+   * 规则：成交前（RESERVED / CONFIRMED）买卖双方都可取消，商品回到「在售」；
+   *      已付款（PAID）后不允许单方取消，必须走协商或投诉（钱已经动了，同帮扶口径）。
+   */
+  'sh-cancel': () => {
+    const o = MOCK.itemOrders.find(x => x.id === state.pickShOrder);
+    if (!o) return;
+    const isParty = o.buyer === state.me || o.seller === state.me;
+    if (!isParty) { toast('你不是这个订单的双方'); return; }
+    if (!['RESERVED', 'CONFIRMED'].includes(o.status)) { toast('当前状态不能取消，请走投诉'); return; }
+    const ps = state.itemPayDemo[o.id] || o.payStatus;
+    if (ps !== 'UNPAID') { toast('已确认付款，不能单方取消，请与对方协商或投诉'); return; }
+    busy('sh-cancel', () => {
+      o.status = 'CANCELLED';
+      o.timeline.push({ t: '刚刚', m: `${meName()} 取消交易`, done: true });
+      // 商品释放回在售，别人才买得到
+      const it = MOCK.items.find(x => x.id === o.itemId);
+      if (it && it.status === 'RESERVED') { it.status = 'ON_SALE'; it.buyer = null; }
+      render(); toast('已取消，商品重新上架');
     });
   },
   'sh-open-review': () => {
