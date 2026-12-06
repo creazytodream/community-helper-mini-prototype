@@ -36,6 +36,8 @@ const ICONS = {
   cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 10v4M18 10v4"/>',
   refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>',
   edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m21 16-5-5-6 6"/>',
+  phone: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
 };
 
@@ -368,10 +370,10 @@ function screenProfile() {
       </div>
       ${sectionTitle('我的订单', `全部 ${icon('right')}`)}
       <div class="order-shortcuts">
-        <div class="shortcut" data-go="orders"><div class="ic">${icon('package')}</div><div class="lbl">待接单 <span class="count">2</span></div></div>
-        <div class="shortcut" data-go="orders"><div class="ic">${icon('clock')}</div><div class="lbl">服务中 <span class="count">1</span></div></div>
-        <div class="shortcut" data-go="orders"><div class="ic">${icon('alert')}</div><div class="lbl">待验收 <span class="count">1</span></div></div>
-        <div class="shortcut" data-go="orders"><div class="ic">${icon('star')}</div><div class="lbl">已完成 <span class="count">12</span></div></div>
+        <div class="shortcut" data-go="orders"><div class="ic">${icon('package')}</div><div class="lbl">已接单</div></div>
+        <div class="shortcut" data-go="orders"><div class="ic">${icon('clock')}</div><div class="lbl">服务中</div></div>
+        <div class="shortcut" data-go="orders"><div class="ic">${icon('alert')}</div><div class="lbl">待验收</div></div>
+        <div class="shortcut" data-go="orders"><div class="ic">${icon('star')}</div><div class="lbl">已完成</div></div>
       </div>
       ${sectionTitle('常用功能')}
       <div class="list-group">
@@ -380,6 +382,7 @@ function screenProfile() {
         ${listItem({ icon: 'grid', label: '接单工作台', go: 'workbench' })}
         ${listItem({ icon: 'cash', label: '我的收入', go: 'income' })}
         ${listItem({ icon: 'shield', label: '接单认证', value: '已认证', go: 'verify' })}
+        ${listItem({ icon: 'phone', label: '联系方式', value: '138****8888', go: 'profile-contact' })}
         ${listItem({ icon: 'users', label: '客服与反馈', act: 'toast', arg: '客服入口（原型占位）' })}
         ${listItem({ icon: 'file', label: '关于', go: 'agreement' })}
       </div>
@@ -398,7 +401,7 @@ function screenOrders() {
     back: true,
     body: `
       ${tabsRow(['我发布的', '我接的'], state.ordersTab, 'ordersTab')}
-      <div class="chips-row masked">${chipRow(['全部', '待接单', '服务中', '待验收', '已完成'], state.chips.orders, 'orders')}</div>
+      <div class="chips-row masked">${chipRow(['全部', '已接单', '服务中', '待验收', '已完成', '投诉中', '已取消'], state.chips.orders, 'orders')}</div>
       ${orderCards}
       <div class="load-end">已经到底了</div>
     `
@@ -440,6 +443,22 @@ function screenOrderDetail() {
         ${listItem({ icon: 'user', label: '接单邻居', value: '小王', arrow: false })}
         ${listItem({ icon: 'pin', label: '服务地点', value: '3 号楼 502', arrow: false })}
       </div>
+      <div class="card">
+        <div class="strong">联系方式</div>
+        <div class="contact-row">
+          <span class="c-role">发布人</span>
+          <span class="c-name">小明</span>
+          <span class="c-phone">138****8888</span>
+          <button class="btn sm ghost" data-act="show-contact" data-arg="13812345678">显示</button>
+        </div>
+        <div class="contact-row">
+          <span class="c-role">接单邻居</span>
+          <span class="c-name">小王</span>
+          <span class="c-phone">139****6666</span>
+          <button class="btn sm ghost" data-act="show-contact" data-arg="13912345678">显示</button>
+        </div>
+        <div class="hint" style="margin-top:10px">接单成功后双方可见联系方式。建议当面约好碰头地点。</div>
+      </div>
       <div class="pad" style="display:flex;justify-content:flex-end;margin-top:4px">
         <button class="btn danger sm" data-act="toast" data-arg="已进入投诉流程（原型占位）">我要投诉</button>
       </div>
@@ -468,9 +487,12 @@ function screenTaskDetail() {
         ${listItem({ icon: 'user', label: '发布人', value: '小明', arrow: false })}
         ${listItem({ icon: 'pin', label: '楼栋门牌', value: '仅接单后可见', arrow: false })}
       </div>
+      <div class="banner neutral"><div class="b-desc">接单后可看到发布人的联系方式，现在还看不到。</div></div>
       <div class="banner neutral"><div class="b-desc">接单前请确认时间和地点。线下结清，平台不经手资金。</div></div>
     `,
-    actions: actionBtn({ label: '我要接单', act: 'submit', arg: '接单成功，请按约定时间上门' })
+    actions: actionBtn(state.me === 'poster'
+      ? { label: '取消需求', kind: 'gray', act: 'toast', arg: '取消需求（原型占位）' }
+      : { label: '我要接单', act: 'submit', arg: '接单成功，请按约定时间上门' })
   };
 }
 
@@ -495,7 +517,9 @@ function screenMarketDetail() {
       </div>
       <div class="banner neutral"><div class="b-desc">平台不提供担保交易，请当面验货后再付款。钱直接给卖家，平台不经手。</div></div>
     `,
-    actions: actionBtn({ label: '我想要', act: 'submit', arg: '已发起想要，等待卖家确认' })
+    actions: actionBtn(state.me === 'poster'
+      ? { label: '下架', kind: 'gray', act: 'toast', arg: '已下架（原型占位）' }
+      : { label: '我想要', act: 'submit', arg: '已发起想要，等待卖家确认' })
   };
 }
 
@@ -588,13 +612,14 @@ function screenMarketPublish() {
     back: true,
     body: `
       <div class="form-card">
-        ${field({ label: '商品图', req: true, control: `<div class="img-grid"><div class="img-thumb">${icon('image')}<div class="del">${icon('x')}</div></div><div class="img-add">${icon('plus')}</div></div>`, hint: '最多 6 张，第一张作封面。' })}
+        ${field({ label: '商品图', req: true, control: `<div class="img-grid"><div class="img-thumb">${icon('image')}<div class="del">${icon('x')}</div></div><div class="img-add">${icon('plus')}</div></div>`, hint: '最多 10 张，第一张作封面。' })}
         ${field({ label: '标题', req: true, control: `<input class="input" placeholder="例如：九成新折叠餐桌 带原装配件">` })}
         ${field({ label: '描述', control: `<textarea class="textarea" placeholder="成色、使用情况、交易说明"></textarea>` })}
         ${field({ label: '交易模式', req: true, control: `<div class="segmented"><div class="seg-opt on">出售</div><div class="seg-opt">免费送</div><div class="seg-opt">换物</div></div>` })}
         ${field({ label: '成色', control: `<div class="chips-row" style="padding:0">${chipRow(['全新', '几乎全新', '轻微使用', '明显使用'], '几乎全新', 'condition')}</div>` })}
         ${field({ label: '品类', control: `<div class="chips-row" style="padding:0">${chipRow(['家电', '家具', '数码', '图书', '母婴', '其他'], '家具', 'market')}</div>` })}
         ${field({ label: '价格', req: true, control: `<div class="amount-box"><span class="sym">¥</span><input placeholder="至少 1 元" inputmode="decimal"></div>`, hint: '平台不提供价格参考，定价完全由你决定。' })}
+        ${field({ label: '换物说明', control: `<input class="input" placeholder="想换什么？例如：换一本绘本">`, hint: '选择「换物」时必填。' })}
         ${field({ label: '交易方式', control: `<div class="segmented"><div class="seg-opt on">当面自提</div></div>`, hint: 'V1.1 只支持当面自提；送货上门不做。' })}
       </div>
       <div class="banner neutral"><div class="b-desc">禁售烟酒、药品、医疗器械等。发布前请确认物品可合法交易。</div></div>
@@ -614,7 +639,7 @@ function screenAnonPublish() {
       </div>
       <div class="form-card" style="margin-top:10px">
         ${field({ control: `<textarea class="textarea" placeholder="说点什么…" maxlength="500" style="min-height:160px"></textarea><div class="counter">0/500</div>` })}
-        ${field({ label: '图片', control: `<div class="img-grid"><div class="img-add">${icon('plus')}</div></div>`, hint: '最多 1 张，可不传。' })}
+        ${field({ label: '图片', control: `<div class="img-grid"><div class="img-add">${icon('plus')}</div></div>`, hint: '最多 3 张，可不传。' })}
       </div>
       <div class="banner neutral"><div class="b-desc">建议别写门牌号和手机号。</div></div>
       <div class="form-card">
@@ -664,6 +689,7 @@ function screenVerify() {
         ${field({ label: '身份证号', req: true, control: `<input class="input" placeholder="18 位身份证号" inputmode="text">`, hint: '加密存储，不会展示给其他邻居。' })}
         ${field({ label: '收款方式', req: true, control: `<div class="segmented"><div class="seg-opt on">微信</div><div class="seg-opt">支付宝</div><div class="seg-opt">银行卡</div></div>` })}
         ${field({ label: '收款账号', req: true, control: `<input class="input" placeholder="用于线下收款，不展示给邻居">` })}
+        ${field({ label: '手机号', req: true, control: `<input class="input" placeholder="11 位手机号" inputmode="numeric">`, hint: '接单后发布人通过它联系你，只有接了你单的邻居能看见。' })}
       </div>
       <div class="banner neutral"><div class="b-desc">认证信息仅用于核验身份与收款，不会公开。接单收入由发布人线下直接付给你。</div></div>
       <div class="form-card">
@@ -682,7 +708,6 @@ function screenIncome() {
       <div class="stat-card">
         <div class="stat"><div class="num money">¥1,240</div><div class="lbl">累计到手</div></div>
         <div class="stat"><div class="num">38</div><div class="lbl">累计单量</div></div>
-        <div class="stat"><div class="num">¥320</div><div class="lbl">本月</div></div>
       </div>
       ${sectionTitle('收入明细')}
       <div class="list-group">
@@ -703,7 +728,6 @@ function screenWorkbench() {
     body: `
       <div class="stat-card">
         <div class="stat"><div class="num">5</div><div class="lbl">可接任务</div></div>
-        <div class="stat"><div class="num">3</div><div class="lbl">本周完成</div></div>
         <div class="stat"><div class="num money">¥1,240</div><div class="lbl">累计到手</div></div>
       </div>
       ${sectionTitle('可接的任务')}
@@ -942,7 +966,6 @@ function renderSidebar() {
 function renderTabbar(activeKey) {
   return TABS.map((t) => `<button class="tab ${t.key === activeKey ? 'on' : ''}" data-tab="${t.key}">
     ${icon(t.icon)}<span>${t.label}</span>
-    ${t.key === 'profile' ? '<span class="tab-badge">2</span>' : ''}
   </button>`).join('');
 }
 
@@ -1054,6 +1077,21 @@ function handleAction(el) {
   if (act === 'capsule') return toast('这是微信小程序的胶囊菜单（原型不可用）');
   if (act === 'toast') return toast(arg || '原型占位');
   if (act === 'submit') return toast(arg || '已提交');
+  if (act === 'show-contact') {
+    const btn = el;
+    const row = btn.closest('.contact-row');
+    const phone = row.querySelector('.c-phone');
+    if (phone.textContent.includes('****')) {
+      phone.textContent = btn.dataset.arg || '13812345678';
+      btn.textContent = '拨打';
+      btn.classList.remove('ghost');
+      btn.classList.add('primary');
+      toast('号码已完整显示，可直接拨打');
+    } else {
+      toast('拨打 13812345678（原型占位）');
+    }
+    return;
+  }
   if (act === 'open-report') {
     state.reportPostId = Number(arg) || null;
     state.sheet = 'report';

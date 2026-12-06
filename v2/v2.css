@@ -287,11 +287,17 @@ svg { display: block; }
 /* 定位栏 */
 .loc-bar {
   display: flex; align-items: center; gap: 6px;
-  padding: 10px 14px 2px; font-size: 14px; color: var(--text-2);
+  /* 轻量信息条：竖向内边距 4px，整条压到约 32px 高，首页一屏多看半张卡 */
+  padding: 4px 14px 2px; font-size: 14px; color: var(--text-2);
 }
-.loc-bar .pin { font-size: 17px; color: var(--primary); }
+.loc-bar .pin { font-size: 16px; color: var(--primary); }
 .loc-bar .name { color: var(--text-1); font-weight: 600; }
-.loc-bar .switch { margin-left: auto; color: var(--primary); font-size: 13px; display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 4px; margin-right: -4px; }
+.loc-bar .switch { margin-left: auto; color: var(--primary); font-size: 13px; display: inline-flex; align-items: center; gap: 2px; position: relative; padding: 0 4px; margin-right: -4px; }
+/* 视觉 24px，真实热区 44px：伪元素上下扩，不撑高定位栏 */
+.loc-bar .switch::after {
+  content: ''; position: absolute; left: -4px; right: -4px; top: 50%;
+  height: 44px; transform: translateY(-50%);
+}
 
 /* 顶部说明条：主流小程序的浅色提示条，不用彩色左边框 */
 .banner {
@@ -584,6 +590,19 @@ svg { display: block; }
 .ps.on { color: var(--primary); }
 .ps.on .d { background: var(--brand); color: var(--on-primary); }
 .pay-arrow { color: var(--arrow); font-size: 12px; padding-bottom: 18px; }
+
+/* 联系方式行：订单详情，接单后双方可见 */
+.contact-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12rpx 0; border-bottom: 1rpx solid var(--line);
+}
+.contact-row:last-of-type { border-bottom: none; }
+.c-role { font-size: 26rpx; color: var(--text-2); flex: 0 0 auto; }
+.c-name { font-size: 30rpx; color: var(--text-1); font-weight: 500; }
+.c-phone {
+  margin-left: auto; font-size: 30rpx; color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
 
 /* 底部弹层 */
 .sheet-mask {
