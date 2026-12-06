@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>邻帮 · UI V2 原型（全 App 重构）</title>
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="v2.css" />
+</head>
+<body>
+
+<!-- ============ 顶部工具条（原型壳，不属于 App UI） ============ -->
+<div class="toolbar">
+  <div class="brand">邻帮 <b>UI V2</b> <span class="sub">全 App 重构原型 · 20 页 + 设计规范</span></div>
+  <div class="spacer"></div>
+  <div class="seg" id="me-seg"></div>
+  <select id="screen-select" aria-label="选择页面"></select>
+  <span class="link" onclick="location.hash='spec'">设计规范</span>
+</div>
+
+<div class="workspace">
+  <!-- 左侧页面目录 -->
+  <nav class="screen-nav" aria-label="页面目录"></nav>
+
+  <div class="stage">
+    <!-- 手机 -->
+    <div class="phone">
+      <div class="screen-scale">
+        <div class="screen">
+        <!-- iPhone 18 Pro Max 状态栏：时间 / 信号 / Wi-Fi / 电量 -->
+        <div class="statusbar">
+          <span class="time">9:41</span>
+          <span class="sysicons">
+            <svg class="cell" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="6" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+            <svg class="wifi" viewBox="0 0 16 12" aria-hidden="true"><path d="M1 4.5C3 2.7 5.4 2 8 2s5 .7 7 2.5"/><path d="M3.5 7C5 5.7 6.4 5.1 8 5.1s3 .6 4.5 1.9"/><path d="M6 9.4c.6-.5 1.3-.8 2-.8s1.4.3 2 .8"/></svg>
+            <svg class="battery" viewBox="0 0 25 12" aria-hidden="true"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="18" height="8" rx="1.5" fill="currentColor"/><path d="M23 4v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </span>
+        </div>
+
+        <!-- 微信小程序原生导航栏：返回 + 居中标题 + 右上胶囊 -->
+        <div class="navbar plain">
+          <button class="back" id="navbar-back" aria-label="返回">‹</button>
+          <div class="title" id="navbar-title">首页</div>
+          <button class="capsule" id="navbar-capsule" data-act="capsule" aria-label="小程序菜单">
+            <span class="dots">•••</span>
+            <span class="cap-line"></span>
+            <span class="cap-circle">⊙</span>
+          </button>
+        </div>
+
+        <div class="body" id="screen-body"></div>
+        <div class="footbar" id="screen-foot"></div>
+        <div class="tabbar" id="screen-tabbar"></div>
+        <div class="safe-home" aria-hidden="true"><span></span></div>
+
+        <div id="screen-toast" class="toast"></div>
+        <div id="screen-sheet"></div>
+        </div><!-- /.screen -->
+      </div><!-- /.screen-scale -->
+      <div class="island" aria-hidden="true"></div>
+    </div><!-- /.phone -->
+
+    <!-- 右侧说明 -->
+    <aside class="notes">
+      <h2>以微信小程序为载体</h2>
+      <div class="note-tip">
+        原生导航栏 + 右上胶囊、原生 tabBar、750rpx 基准、安全区、下拉刷新与原生弹层。页面内不再自建右上角操作——右上角永远留给微信胶囊。
+      </div>
+      <h2 style="margin-top:14px">本次重构的 6 个决定</h2>
+      <ol>
+        <li><b>订单 → 广场</b>：一级 tab 变为 首页 / 大厅 / 广场 / 二手 / 我的，订单下沉「我的」。</li>
+        <li><b>固定底栏</b>：所有列表/详情页统一底部主操作栏，移除右下 FAB。</li>
+        <li><b>广场单列</b>：匿名信息流用单列大卡；二手用双列瀑布。</li>
+        <li><b>空态不重复</b>：页面已有底栏主按钮时，空态不再放第二个「说点什么」。</li>
+        <li><b>页面模板收敛</b>：信息流 / 列表 / 详情 / 表单 / 个人中心 5 类。</li>
+        <li><b>全局样式上收</b>：.foot / .tabs / .chips / .banner / .empty 进入全局设计系统。</li>
+      </ol>
+      <div class="note-tip">
+        左侧可切换全部 20 个页面；「设计规范」看令牌、组件与页面模板；「状态与空态」看加载、空态、错误与禁用。
+      </div>
+      <div class="note-tip muted">
+        这是可点击原型：数据为 MOCK，按钮动作只弹提示，不连后端。顶栏可切换「小明·发布 / 小王·接单」，订单详情的底栏按钮会随身份变化。
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script src="v2.js"></script>
+</body>
+</html>
