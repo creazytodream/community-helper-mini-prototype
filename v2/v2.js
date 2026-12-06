@@ -142,7 +142,7 @@ const state = {
   sheet: null,            // market-filter | report
   reportPostId: null,
   reportReason: '违法违规',
-  chips: { task: '全部', market: '全部', condition: '全部', mode: '全部', sort: '最新', orders: '全部' },
+  chips: { task: '全部', market: '全部', condition: '全部', mode: '全部', orders: '全部' },
   ordersTab: '我发布的',
   marketMineTab: '我卖出的'
 };
@@ -284,7 +284,7 @@ function screenTasks() {
         <div class="entry-body"><div class="entry-title">接单工作台</div><div class="entry-desc">看统计、管理可接任务</div></div>
         ${icon('right')}
       </div>
-      <div class="chips-row">${chipRow(['全部', '待接单', '距离最近'], state.chips.task, 'task')}</div>
+      <div class="chips-row">${chipRow(['全部', '待接单'], state.chips.task, 'task')}</div>
       ${sectionTitle('可接的需求', '共 12 条')}
       ${TASKS.map((t) => taskCard(t, true)).join('')}
       <div class="load-end">已经到底了</div>
@@ -419,11 +419,11 @@ function screenOrderDetail() {
       <div class="card">
         <div class="strong">线下付款确认</div>
         <div class="pay-steps">
+          <div class="ps done"><div class="d">${icon('check')}</div>待付款</div>
+          <div class="pay-arrow">${icon('right')}</div>
           <div class="ps done"><div class="d">${icon('check')}</div>已付款</div>
           <div class="pay-arrow">${icon('right')}</div>
           <div class="ps done"><div class="d">${icon('check')}</div>已收款</div>
-          <div class="pay-arrow">${icon('right')}</div>
-          <div class="ps on"><div class="d">3</div>待验收</div>
         </div>
         <div class="hint">双方线下结清后各自确认。平台不经手资金。</div>
       </div>
@@ -545,9 +545,10 @@ function screenMarketOrder() {
         <div class="strong">成交快照</div>
         <div class="hint">成色：几乎全新 · 品类：家具 · 交易方式：当面自提</div>
         <div class="img-grid" style="margin-top:10px">
-          <div class="img-thumb">图</div>
-          <div class="img-thumb">图</div>
+          <div class="img-thumb">${icon('image')}</div>
+          <div class="img-thumb">${icon('image')}</div>
         </div>
+        <div class="hint">交割需上传 ≥1 张成色照片，这是纠纷时的唯一物证。</div>
       </div>
       <div class="card">
         <div class="strong">订单进度</div>
@@ -559,7 +560,7 @@ function screenMarketOrder() {
       <div class="banner neutral"><div class="b-desc">平台不担保交易，请当面验货后再付款。</div></div>
     `,
     actions: actionBtn(isPoster
-      ? { label: '确认成交', act: 'submit', arg: '已确认成交' }
+      ? { label: '去交割', act: 'submit', arg: '交割需上传 ≥1 张成色照片（原型占位）' }
       : { label: '我已付款', act: 'submit', arg: '已标记为已付款' })
   };
 }
@@ -594,7 +595,7 @@ function screenMarketPublish() {
         ${field({ label: '成色', control: `<div class="chips-row" style="padding:0">${chipRow(['全新', '几乎全新', '轻微使用', '明显使用'], '几乎全新', 'condition')}</div>` })}
         ${field({ label: '品类', control: `<div class="chips-row" style="padding:0">${chipRow(['家电', '家具', '数码', '图书', '母婴', '其他'], '家具', 'market')}</div>` })}
         ${field({ label: '价格', req: true, control: `<div class="amount-box"><span class="sym">¥</span><input placeholder="至少 1 元" inputmode="decimal"></div>`, hint: '平台不提供价格参考，定价完全由你决定。' })}
-        ${field({ label: '交易方式', control: `<div class="segmented"><div class="seg-opt on">当面自提</div><div class="seg-opt">送货上门</div></div>` })}
+        ${field({ label: '交易方式', control: `<div class="segmented"><div class="seg-opt on">当面自提</div></div>`, hint: 'V1.1 只支持当面自提；送货上门不做。' })}
       </div>
       <div class="banner neutral"><div class="b-desc">禁售烟酒、药品、医疗器械等。发布前请确认物品可合法交易。</div></div>
     `,
@@ -915,7 +916,7 @@ const SCREENS = {
 /* ---------------- 工具条 / 侧栏 ---------------- */
 function buildChrome() {
   const toolbar = document.querySelector('.toolbar');
-  toolbar.querySelector('.brand').innerHTML = '邻帮 <b>UI V2</b> <span class="sub">全 App 重构原型 · 20 页 + 设计规范</span>';
+  toolbar.querySelector('.brand').innerHTML = '邻帮 <b>UI V2</b> <span class="sub">微信小程序全页面重构原型 · 20 页 + 设计规范</span>';
   toolbar.querySelector('#me-seg').innerHTML = `
     <button data-me="poster" class="on">小明 · 发布</button>
     <button data-me="worker">小王 · 接单</button>`;
@@ -985,14 +986,12 @@ function render() {
 /* ---------------- 弹层 ---------------- */
 function renderFilterSheet() {
   const conds = ['全部', '全新', '几乎全新', '轻微使用', '明显使用'];
-  const modes = ['全部', '当面自提', '送货上门'];
-  const sorts = ['最新', '价格从低到高', '价格从高到低'];
+  const modes = ['全部', '当面自提'];
   return `<div class="sheet-mask"><div class="sheet">
     <div class="sheet-handle"></div>
     <div class="sheet-title">筛选</div>
     <div class="sheet-section"><h4>成色</h4><div class="chips-row" style="padding:0">${chipRow(conds, state.chips.condition, 'condition')}</div></div>
     <div class="sheet-section"><h4>交易方式</h4><div class="chips-row" style="padding:0">${chipRow(modes, state.chips.mode, 'mode')}</div></div>
-    <div class="sheet-section"><h4>排序</h4><div class="chips-row" style="padding:0">${chipRow(sorts, state.chips.sort, 'sort')}</div></div>
     <div class="sheet-actions">
       <button class="btn gray" data-act="reset-filter">重置</button>
       <button class="btn" data-act="apply-filter">查看结果</button>
@@ -1073,7 +1072,6 @@ function handleAction(el) {
   if (act === 'reset-filter') {
     state.chips.condition = '全部';
     state.chips.mode = '全部';
-    state.chips.sort = '最新';
     render();
     return;
   }
